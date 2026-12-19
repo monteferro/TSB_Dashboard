@@ -28,8 +28,8 @@ select.dash-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1
 header .note { font-size: 12px; color: var(--color-fg-muted); line-height: 1.5; margin: 8px 0 0; }
 .foot { max-width: 1280px; margin: 24px auto 0; font-size: 12px; color: var(--color-fg-muted); }
 </style>
-<script src="d3.min.js"></script>
-<script src="data.js"></script>
+<script src="d3.min.js?v=3"></script>
+<script src="data.js?v=3"></script>
 <script>
 (() => {
   let DATA = {};
@@ -1046,7 +1046,7 @@ dash.draw('hp_chart', (el) => {
 });
 </script>
 
-<script src="mali.js"></script>
+<script src="mali.js?v=3"></script>
 
 </div>
 <p class="foot" hidden>Kaynak: Türkiye Sigorta Birliği (TSB) yayımlanan istatistikleri. Prim üretimi Ocak-Kasım 2026, mali tablolar 01.01-30.09.2026. Tutarlar milyar TL, nominal.</p>
@@ -1065,6 +1065,10 @@ dash.draw('hp_chart', (el) => {
   const E = window.DASH_ENC, root = document.getElementById('dash-root'), lock = document.getElementById('lock');
   const ub = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   async function open(pw, quiet) {
+    pw = String(pw || '').replace(/^\s*parola\s*:\s*/i, '').trim();
+    const err = document.getElementById('lockerr');
+    if (!E) { err.textContent = 'Veri dosyası yüklenemedi. Sayfayı Ctrl+F5 ile yenileyin.'; err.hidden = false; return; }
+    if (!window.crypto || !crypto.subtle) { err.textContent = 'Bu tarayıcı şifre çözmeyi desteklemiyor (https ile açın).'; err.hidden = false; return; }
     try {
       const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
       const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub(E.salt), iterations: E.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
@@ -1074,7 +1078,7 @@ dash.draw('hp_chart', (el) => {
       lock.hidden = true; root.hidden = false;
       document.querySelectorAll('.foot').forEach((f) => { f.hidden = false; });
       window.__dashUnlock(data);
-    } catch (e) { if (!quiet) document.getElementById('lockerr').hidden = false; }
+    } catch (e) { if (!quiet) { err.textContent = 'Parola yanlış.'; err.hidden = false; } }
   }
   document.getElementById('lockform').addEventListener('submit', (ev) => { ev.preventDefault(); open(document.getElementById('pw').value); });
   let saved = null; try { saved = sessionStorage.getItem('tsb_pw'); } catch (e) {}
