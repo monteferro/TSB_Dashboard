@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSB 2026 sigorta sektörü: prim Ocak-Kasım, kârlılık 9 ay</title>
+<style>
+:root {
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --color-fg: #1d1d1f; --color-fg-muted: #61646b; --color-bg: #ffffff; --color-panel: #f7f7f8; --color-border-line: #e2e3e7;
+  --color-ok: #1a7f4b; --color-bad: #c0392b;
+  --cds-border: #d9dae0; --cds-surface-popover: #ffffff; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12); --cds-text-secondary: #61646b;
+  --cds-chart-axis: #c9cbd2; --cds-chart-grid: #ececf0; --cds-chart-muted: #b4b7c0; --cds-chart-reference: #8d9099; --cds-chart-status-critical: #d64545;
+  --cds-dur-slow: .3s; --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 16px; --cds-font-size-title: 26px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --color-fg: #ececee; --color-fg-muted: #a3a6ae; --color-bg: #1b1b1d; --color-panel: #232326; --color-border-line: #36363b;
+    --cds-border: #3a3a40; --cds-surface-popover: #2a2a2e; --cds-text-secondary: #a3a6ae; --cds-chart-axis: #4a4b52; --cds-chart-grid: #303036; --cds-chart-muted: #5d5f68; --cds-chart-reference: #8d9099; }
+}
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+body { padding: clamp(12px, 3vw, 32px); }
+select.dash-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-bg); color: var(--color-fg); }
+.tsb .tt { pointer-events: none; }
+header .note { font-size: 12px; color: var(--color-fg-muted); line-height: 1.5; margin: 8px 0 0; }
+.foot { max-width: 1280px; margin: 24px auto 0; font-size: 12px; color: var(--color-fg-muted); }
+</style>
+<script src="d3.min.js"></script>
+<script src="data.js"></script>
+<script>
+(() => {
+  let DATA = {};
+  const calcs = {}, cache = {}, draws = {}, onDataFns = [];
+  let P = {};
+  try { const q = new URLSearchParams(location.search); q.forEach((v, k) => { P[k] = /^\d+$/.test(v) ? Number(v) : v; }); } catch (e) {}
+  let pending = false;
+  const runOne = (name) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => { try { draws[name](el); } catch (e) { console.error(name, e); } });
+  const runAll = () => { pending = false; onDataFns.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); Object.keys(draws).forEach(runOne); };
+  const schedule = () => { if (!pending) { pending = true; setTimeout(runAll, 0); } };
+  window.dash = {
+    colors: ['#3B6FE0', '#E0703B', '#1FA37A', '#D9A21B', '#D64C8C', '#2BA3B5', '#8A63D2', '#E05555'],
+    data(id) {
+      if (DATA[id]) return { status: 'ok', data: DATA[id] };
+      if (calcs[id]) {
+        if (!cache[id]) { const ins = calcs[id].inputs.map((i) => window.dash.data(i)); if (ins.some((x) => x.status !== 'ok')) return { status: 'loading', data: [] }; cache[id] = calcs[id].fn(...ins.map((x) => x.data)); }
+        return { status: 'ok', data: cache[id] };
+      }
+      return { status: 'missing', data: [] };
+    },
+    calc(id, spec) { calcs[id] = spec; },
+    draw(name, fn) { if (fn) { draws[name] = fn; schedule(); } else if (draws[name]) runOne(name); },
+    params() { return P; },
+    setParams(o) {
+      Object.assign(P, o);
+      try { const q = new URLSearchParams(); Object.entries(P).forEach(([k, v]) => { if (v !== undefined && v !== null) q.set(k, v); }); history.replaceState(null, '', '?' + q.toString() + location.hash); } catch (e) {}
+      schedule();
+    },
+    setLink(id) { try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) {} },
+    onData(fn) { onDataFns.push(fn); schedule(); },
+  };
+  window.__dashUnlock = (d) => { DATA = d; Object.keys(cache).forEach((k) => delete cache[k]); runAll(); };
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(runAll, 150); });
+})();
+</script>
+</head>
+<body>
+<div id="dash-root" hidden>
+<style>
+#dash-root { --dash-gutter: clamp(12px, 3vw, 32px); }
+.tsb { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1280px; margin-inline: auto; display: grid; gap: var(--cds-gap-lg); }
+.tsb h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.tsb h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.tsb h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.tsb .lead { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); line-height: 1.5; }
+.tsb .lead b { color: var(--color-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tsb .bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; }
+.tsb .tabs, .tsb .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); }
+.tsb .tabs button, .tsb .seg button { font: inherit; font-size: var(--cds-font-size-caption); border: 0; background: transparent; color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-md); border-radius: var(--cds-radius); cursor: pointer; }
+.tsb .tabs button[aria-selected="true"], .tsb .seg button[aria-pressed="true"] { background: var(--color-bg); color: var(--color-fg); box-shadow: 0 0 0 1px var(--color-border-line); }
+.tsb .pick { display: flex; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tsb .pick select { min-width: 14rem; }
+.tsb .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: var(--cds-gap-md); }
+.tsb .tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: grid; gap: 2px; align-content: start; }
+.tsb .tile .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tsb .tile .val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tsb .tile .sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.tsb .up-good { color: var(--color-ok); } .tsb .up-bad { color: var(--color-bad); }
+.tsb .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--cds-gap-md); }
+.tsb .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); align-content: start; min-width: 0; }
+.tsb .card .note { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tsb .chart { position: relative; min-height: 320px; }
+.tsb .chart.tall { min-height: 420px; }
+.tsb .tt { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.tsb .tt .t { color: var(--cds-text-secondary); margin-bottom: 2px; }
+.tsb .tblwrap { container-type: inline-size; max-height: 560px; overflow: auto; }
+.tsb table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tsb th, .tsb td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.tsb th:first-child, .tsb td:first-child, .tsb .l { text-align: left; }
+.tsb td.l { white-space: normal; min-width: 10rem; }
+.tsb th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); z-index: 1; }
+.tsb th button { all: unset; cursor: pointer; }
+.tsb th[aria-sort="ascending"] button::after { content: " ▲"; } .tsb th[aria-sort="descending"] button::after { content: " ▼"; }
+.tsb tr.sel td { background: color-mix(in srgb, var(--color-fg) 7%, transparent); font-weight: 600; }
+.tsb tr.tot td { font-weight: 600; border-top: 2px solid var(--color-border-line); }
+.tsb .neg { color: var(--color-bad); }
+.tsb input.search { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 12rem; }
+.tsb details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tsb details summary { cursor: pointer; color: var(--color-fg); }
+.tsb dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 4px 16px; margin: var(--cds-gap-sm) 0; }
+.tsb dt { color: var(--color-fg); }
+.tsb dd { margin: 0; }
+@container (max-width: 720px) { .tsb .opt { display: none; } }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="tsb">
+  <header>
+    <h1 id="baslik">TSB 2026 sigorta sektörü: prim Ocak-Kasım, kârlılık 9 ay</h1>
+    <p class="lead">Ocak-Kasım 2026'da sektör <b data-draw="kpi" data-g="Toplam Prim (Oca-Kas)" data-kind="v26" data-source="prim11_sektor" data-field="y2026" data-where="gosterge=Toplam Prim (Oca-Kas)">—</b> mlr TL prim üretti (2025'in aynı dönemine göre <b data-draw="kpi" data-g="Toplam Prim (Oca-Kas)" data-kind="delta" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Toplam Prim (Oca-Kas)">—</b>). 9 aylık mali tablolara göre vergi sonrası kâr <b data-draw="kpi" data-g="Bilanço Karı (vergi sonrası)" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Bilanço Karı (vergi sonrası)">—</b> mlr TL, özkaynak kârlılığı <b data-draw="kpi" data-g="Özkaynak Karlılığı" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Özkaynak Karlılığı">—</b> (geçen yıl <b data-draw="kpi" data-g="Özkaynak Karlılığı" data-kind="v25" data-source="sektor_kpi" data-field="y2025" data-where="gosterge=Özkaynak Karlılığı">—</b>).</p>
+    <p class="note donem-not"><b>Dönem notu.</b> Prim, pazar payı, sıra, büyüme ve adet: Ocak-Kasım 2026 (TSB 2026/11 prim üretim dosyaları, 2026-11 ile yenilendi). Hasar/prim, teknik kâr (603 dahil ve hariç), mali kâr, net kâr, özkaynak ve aktif: 9 aylık mali tablolar (01.01–30.09.2026), "(9 ay)" ile etiketli. Prim üretimi istatistiği ile mali tablodaki brüt prim tanımı birebir aynı değildir.</p>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Sayfa">
+      <button role="tab" data-tab="sektor" aria-selected="true">Sektör ve branşlar</button>
+      <button role="tab" data-tab="sirketler" aria-selected="false">Şirketler</button>
+      <button role="tab" data-tab="oto" aria-selected="false">Kasko ve trafik</button>
+      <button role="tab" data-tab="rakip" aria-selected="false">Rakipler</button>
+      <button role="tab" data-tab="mali" aria-selected="false">Mali kâr-zarar</button>
+    </div>
+    <label class="pick">Vurgulanan şirket
+      <select class="dash-select" data-draw="sirket_select" aria-label="Vurgulanan şirket" data-source="sirket_g"></select>
+    </label>
+  </div>
+
+  <!-- SEKTÖR -->
+  <section id="sektor" class="page" data-page="sektor">
+    <div class="tiles">
+      <div class="tile"><span class="lbl">Prim üretimi, Oca-Kas (mlr TL)</span><span class="val" data-draw="kpi" data-g="Toplam Prim (Oca-Kas)" data-kind="v26" data-source="prim11_sektor" data-field="y2026" data-where="gosterge=Toplam Prim (Oca-Kas)">—</span><span class="sub"><span data-draw="kpi" data-g="Toplam Prim (Oca-Kas)" data-kind="delta" data-good="up" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Toplam Prim (Oca-Kas)">—</span> 2025 Oca-Kas'a göre</span></div>
+      <div class="tile"><span class="lbl">Teknik kâr, 9 ay (mlr TL)</span><span class="val" data-draw="kpi" data-g="Teknik Kar" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Teknik Kar">—</span><span class="sub"><span data-draw="kpi" data-g="Teknik Kar" data-kind="delta" data-good="up" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Teknik Kar">—</span> 2025/9'a göre</span></div>
+      <div class="tile"><span class="lbl">Vergi sonrası kâr, 9 ay (mlr TL)</span><span class="val" data-draw="kpi" data-g="Bilanço Karı (vergi sonrası)" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Bilanço Karı (vergi sonrası)">—</span><span class="sub"><span data-draw="kpi" data-g="Bilanço Karı (vergi sonrası)" data-kind="delta" data-good="up" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Bilanço Karı (vergi sonrası)">—</span> 2025/9'a göre</span></div>
+      <div class="tile"><span class="lbl">Özkaynak kârlılığı (9 ay)</span><span class="val" data-draw="kpi" data-g="Özkaynak Karlılığı" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Özkaynak Karlılığı">—</span><span class="sub"><span data-draw="kpi" data-g="Özkaynak Karlılığı" data-kind="delta" data-good="up" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Özkaynak Karlılığı">—</span> 2025/9'a göre</span></div>
+      <div class="tile"><span class="lbl">Brüt hasar/prim oranı (9 ay)</span><span class="val" data-draw="kpi" data-g="Brüt Hasar Prim Oranı" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Brüt Hasar Prim Oranı">—</span><span class="sub"><span data-draw="kpi" data-g="Brüt Hasar Prim Oranı" data-kind="delta" data-good="down" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Brüt Hasar Prim Oranı">—</span> 2025/9'a göre</span></div>
+      <div class="tile"><span class="lbl">Mali kâr, 9 ay (mlr TL)</span><span class="val" data-draw="kpi" data-g="Mali Kar" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Mali Kar">—</span><span class="sub"><span data-draw="kpi" data-g="Mali Kar" data-kind="delta" data-good="up" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Mali Kar">—</span> 2025/9'a göre</span></div>
+    </div>
+
+    <div class="grid" style="margin-top: var(--cds-gap-md)">
+      <div class="card" id="brans-prim">
+        <h2>Branşlara göre prim üretimi, Ocak-Kasım</h2>
+        <p class="note">Hayat dışı branşlar, Ocak-Kasım 2026, mlr TL. Üzerine gelince Oca-Kas büyüme ve 9 aylık hasar/prim oranı görünür.</p>
+        <div class="chart tall" data-draw="brans_chart" data-source="brans_g"></div>
+      </div>
+      <div class="card" id="brans-hp">
+        <h2>Brüt hasar/prim oranı (9 ay): 2025/9 ve 2026/9</h2>
+        <p class="note">Primi 5 mlr TL üzeri branşlar. Açık nokta 2025, koyu nokta 2026. Kesikli çizgi %100.</p>
+        <div class="chart tall" data-draw="hp_chart" data-source="brans_g"></div>
+      </div>
+    </div>
+
+    <div class="card" id="brans-tablo" style="margin-top: var(--cds-gap-md)">
+      <h2>Branş tablosu</h2>
+      <p class="note">Tutarlar mlr TL. Prim ve büyüme Ocak-Kasım (prim üretimi); H/P, teknik kâr ve TK oranı 9 aylık mali tablolardan. Teknik kâr oranı = 9 aylık teknik kâr / 9 aylık brüt prim. Trafik, kara araçları sorumluluk branşının içindedir.</p>
+      <div class="tblwrap">
+        <table data-source="brans_g" data-row-key="brans">
+          <thead><tr>
+            <th data-field="brans" class="l"><button class="srt" data-t="brans" data-k="brans">Branş</button></th>
+            <th data-field="p11_2026"><button class="srt" data-t="brans" data-k="p11_2026">Prim 2026 Oca-Kas</button></th>
+            <th data-field="p11_2025" class="opt"><button class="srt" data-t="brans" data-k="p11_2025">Prim 2025 Oca-Kas</button></th>
+            <th data-field="buyume11"><button class="srt" data-t="brans" data-k="buyume11">Büyüme Oca-Kas</button></th>
+            <th data-field="hp_2026"><button class="srt" data-t="brans" data-k="hp_2026">H/P 2026 (9 ay)</button></th>
+            <th data-field="hp_2025" class="opt"><button class="srt" data-t="brans" data-k="hp_2025">H/P 2025 (9 ay)</button></th>
+            <th data-field="teknik_kar_2026"><button class="srt" data-t="brans" data-k="teknik_kar_2026">Teknik kâr 2026 (9 ay)</button></th>
+            <th data-field="teknik_kar_2025" class="opt"><button class="srt" data-t="brans" data-k="teknik_kar_2025">Teknik kâr 2025 (9 ay)</button></th>
+            <th data-field="tko_2026"><button class="srt" data-t="brans" data-k="tko_2026">TK oranı 2026 (9 ay)</button></th>
+            <th data-field="tko_2025" class="opt"><button class="srt" data-t="brans" data-k="tko_2025">TK oranı 2025 (9 ay)</button></th>
+          </tr></thead>
+          <tbody data-draw="brans_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ŞİRKETLER -->
+  <section id="sirketler" class="page" data-page="sirketler" hidden>
+    <h2 style="margin-bottom: var(--cds-gap-sm)"><span data-draw="secili_ad">—</span></h2>
+    <div class="tiles">
+      <div class="tile"><span class="lbl">Prim üretimi, Oca-Kas (mlr TL)</span><span class="val" data-draw="sec_kpi" data-k="prim11">—</span><span class="sub">Sektörde <span data-draw="sec_kpi" data-k="sira11">—</span>. sırada</span></div>
+      <div class="tile"><span class="lbl">Pazar payı, Oca-Kas</span><span class="val" data-draw="sec_kpi" data-k="pazar_payi11">—</span><span class="sub">Toplam prim üretimi içinde</span></div>
+      <div class="tile"><span class="lbl">Brüt hasar/prim oranı (9 ay)</span><span class="val" data-draw="sec_kpi" data-k="brut_hp">—</span><span class="sub">Sektör <span data-draw="kpi" data-g="Brüt Hasar Prim Oranı" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Brüt Hasar Prim Oranı">—</span></span></div>
+      <div class="tile"><span class="lbl">Teknik kâr, 9 ay (mlr TL)</span><span class="val" data-draw="sec_kpi" data-k="teknik_kar">—</span><span class="sub">Mali kâr <span data-draw="sec_kpi" data-k="mali_kar">—</span></span></div>
+      <div class="tile"><span class="lbl">Vergi sonrası kâr, 9 ay (mlr TL)</span><span class="val" data-draw="sec_kpi" data-k="net_kar">—</span><span class="sub">Özkaynak <span data-draw="sec_kpi" data-k="ozkaynak">—</span></span></div>
+      <div class="tile"><span class="lbl">Özkaynak kârlılığı (9 ay)</span><span class="val" data-draw="sec_kpi" data-k="ozkaynak_karliligi">—</span><span class="sub">Sektör <span data-draw="kpi" data-g="Özkaynak Karlılığı" data-kind="v26" data-source="sektor_kpi" data-field="y2026" data-where="gosterge=Özkaynak Karlılığı">—</span></span></div>
+    </div>
+
+    <div class="grid" style="margin-top: var(--cds-gap-md)">
+      <div class="card" id="sirket-prim">
+        <h2>En büyük 15 şirket, prim üretimi (Oca-Kas)</h2>
+        <p class="note">Hayat dışı ve hayat-emeklilik şirketleri birlikte, mlr TL. Vurgulanan şirket ilk 15'te değilse en alta eklenir.</p>
+        <div class="chart tall" data-draw="sirket_chart" data-source="sirket_g"></div>
+      </div>
+      <div class="card" id="sirket-roe">
+        <h2>Ölçek ve kârlılık (9 ay)</h2>
+        <p class="note">9 aylık mali tablo verisi: primi 5 mlr TL üzeri şirketler. Yatay eksen 9 aylık pazar payı, dikey eksen özkaynak kârlılığı (9 aylık, yıllıklandırılmamış). Nokta büyüklüğü özkaynağı gösterir. Noktalı çizgi sektör.</p>
+        <div class="chart tall" data-draw="roe_chart" data-source="sirket_g sektor_kpi"></div>
+      </div>
+    </div>
+
+    <div class="card" id="sirket-tablo" style="margin-top: var(--cds-gap-md)">
+      <div class="bar"><h2>Şirket tablosu</h2><span class="note" style="margin:0">Sıra, prim ve pay Ocak-Kasım; diğer sütunlar 9 ay. Tutarlar mlr TL.</span><input class="search" type="search" placeholder="Şirket ara" aria-label="Şirket ara"></div>
+      <p class="note">Tutarlar mlr TL. Satıra tıklayınca o şirket vurgulanır.</p>
+      <div class="tblwrap">
+        <table class="sirket-tbl" data-source="sirket_g" data-row-key="kod">
+          <thead><tr>
+            <th data-field="sira11"><button class="srt" data-t="sirket" data-k="sira11">#</button></th>
+            <th data-field="sirket" class="l"><button class="srt" data-t="sirket" data-k="sirket">Şirket</button></th>
+            <th data-field="tip" class="l opt"><button class="srt" data-t="sirket" data-k="tip">Tip</button></th>
+            <th data-field="prim11"><button class="srt" data-t="sirket" data-k="prim11">Prim Oca-Kas</button></th>
+            <th data-field="pazar_payi11"><button class="srt" data-t="sirket" data-k="pazar_payi11">Pay Oca-Kas</button></th>
+            <th data-field="brut_hp"><button class="srt" data-t="sirket" data-k="brut_hp">Brüt H/P (9 ay)</button></th>
+            <th data-field="net_hp" class="opt"><button class="srt" data-t="sirket" data-k="net_hp">Net H/P (9 ay)</button></th>
+            <th data-field="teknik_kar"><button class="srt" data-t="sirket" data-k="teknik_kar">Teknik kâr (9 ay)</button></th>
+            <th data-field="mali_kar" class="opt"><button class="srt" data-t="sirket" data-k="mali_kar">Mali kâr (9 ay)</button></th>
+            <th data-field="net_kar"><button class="srt" data-t="sirket" data-k="net_kar">Net kâr (9 ay)</button></th>
+            <th data-field="ozkaynak" class="opt"><button class="srt" data-t="sirket" data-k="ozkaynak">Özkaynak (9 ay)</button></th>
+            <th data-field="aktif" class="opt"><button class="srt" data-t="sirket" data-k="aktif">Aktif (9 ay)</button></th>
+            <th data-field="ozkaynak_karliligi"><button class="srt" data-t="sirket" data-k="ozkaynak_karliligi">ÖK kârlılığı (9 ay)</button></th>
+          </tr></thead>
+          <tbody data-draw="sirket_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- OTO -->
+  <section id="oto" class="page" data-page="oto" hidden>
+    <div class="bar">
+      <h2><span data-draw="oto_baslik">—</span>: sektör ve <span data-draw="secili_ad">—</span></h2>
+      <div class="seg" aria-label="Branş">
+        <button data-ob="Kasko" aria-pressed="true">Kasko</button>
+        <button data-ob="Trafik" aria-pressed="false">Trafik</button>
+      </div>
+    </div>
+    <div class="tiles" style="margin-top: var(--cds-gap-sm)">
+      <div class="tile"><span class="lbl">Sektör prim üretimi, Oca-Kas (mlr TL)</span><span class="val" data-draw="oto_kpi" data-who="sektor" data-k="prim11">—</span><span class="sub">Teknik kâr (9 ay) <span data-draw="oto_kpi" data-who="sektor" data-k="teknik_kar">—</span></span></div>
+      <div class="tile"><span class="lbl">Sektör net hasar/prim (9 ay)</span><span class="val" data-draw="oto_kpi" data-who="sektor" data-k="net_hp">—</span><span class="sub">Brüt <span data-draw="oto_kpi" data-who="sektor" data-k="brut_hp">—</span></span></div>
+      <div class="tile"><span class="lbl">Sektör teknik kârı, 603 hariç, 9 ay (mlr TL)</span><span class="val" data-draw="oto_kpi" data-who="sektor" data-k="teknik_kar_603h">—</span><span class="sub">Aktarılan yatırım geliri <span data-draw="oto_kpi" data-who="sektor" data-k="aktarilan603">—</span></span></div>
+      <div class="tile"><span class="lbl">Şirket pazar payı, Oca-Kas</span><span class="val" data-draw="oto_kpi" data-who="secili" data-k="pazar_payi11">—</span><span class="sub">Prim <span data-draw="oto_kpi" data-who="secili" data-k="prim11">—</span> mlr TL</span></div>
+      <div class="tile"><span class="lbl">Şirket net hasar/prim (9 ay)</span><span class="val" data-draw="oto_kpi" data-who="secili" data-k="net_hp">—</span><span class="sub">Brüt <span data-draw="oto_kpi" data-who="secili" data-k="brut_hp">—</span></span></div>
+      <div class="tile"><span class="lbl">Şirket teknik kârı, 603 hariç, 9 ay (mlr TL)</span><span class="val" data-draw="oto_kpi" data-who="secili" data-k="teknik_kar_603h">—</span><span class="sub">603 dahil <span data-draw="oto_kpi" data-who="secili" data-k="teknik_kar">—</span> mlr TL</span></div>
+    </div>
+
+    <div class="card" id="oto-dagilim" style="margin-top: var(--cds-gap-md)">
+      <h2>Pazar payı ve net hasar/prim (9 ay)</h2>
+      <p class="note">9 aylık mali tablo verisi: branşta 9 aylık payı %0,5 üzeri şirketler. Dikey eksen net hasar/prim oranı. Nokta büyüklüğü primi gösterir. Kesikli çizgi %100, noktalı çizgi sektör.</p>
+      <div class="chart tall" data-draw="oto_chart" data-source="oto_g"></div>
+    </div>
+
+    <div class="card" id="oto-trend" style="margin-top: var(--cds-gap-md)">
+      <h2><span data-draw="oto_baslik">—</span> pazar payı gelişimi: <span data-draw="secili_ad">—</span></h2>
+      <p class="note">Yılbaşından itibaren kümülatif prim payı; eksen YY/AA dönem sonu (25/12 = 2025 yılı). Kesikli çizgi yıl başı, 2026 noktaları yeniden başlayan kümülatif. Gri çizgiler büyük rakipler. Kaynak TSB Prim Üretimleri Sıralama dosyaları (her dosyanın son revizyonu).</p>
+      <div class="chart" data-draw="trend_chart" data-mode="secili" data-source="pay_trend"></div>
+    </div>
+
+    <div class="card" id="oto-tablo" style="margin-top: var(--cds-gap-md)">
+      <h2>Şirket bazında <span data-draw="oto_baslik">—</span></h2>
+      <p class="note">Tutarlar mlr TL. Prim, pay ve adet Ocak-Kasım 2026 (prim üretimi; adet = alt branş teminat adedi, bin); diğer sütunlar 9 aylık mali tablolardan. 603 = teknik olmayan bölümden teknik bölüme aktarılan yatırım geliri; 603 hariç teknik kâr saf sigortacılık sonucunu gösterir.</p>
+      <div class="tblwrap">
+        <table class="oto-tbl" data-source="oto_g" data-row-key="brans,kod">
+          <thead><tr>
+            <th data-field="sirket" class="l"><button class="srt" data-t="oto" data-k="sirket">Şirket</button></th>
+            <th data-field="prim11"><button class="srt" data-t="oto" data-k="prim11">Prim Oca-Kas</button></th>
+            <th data-field="pazar_payi11"><button class="srt" data-t="oto" data-k="pazar_payi11">Pay Oca-Kas</button></th>
+            <th data-field="adet11" class="opt"><button class="srt" data-t="oto" data-k="adet11">Adet Oca-Kas (bin)</button></th>
+            <th data-field="kaz_prim_net" class="opt"><button class="srt" data-t="oto" data-k="kaz_prim_net">Net kaz. prim (9 ay)</button></th>
+            <th data-field="brut_hp" class="opt"><button class="srt" data-t="oto" data-k="brut_hp">Brüt H/P (9 ay)</button></th>
+            <th data-field="net_hp"><button class="srt" data-t="oto" data-k="net_hp">Net H/P (9 ay)</button></th>
+            <th data-field="teknik_kar"><button class="srt" data-t="oto" data-k="teknik_kar">Teknik kâr (9 ay)</button></th>
+            <th data-field="aktarilan603" class="opt"><button class="srt" data-t="oto" data-k="aktarilan603">Aktarılan 603 (9 ay)</button></th>
+            <th data-field="teknik_kar_603h"><button class="srt" data-t="oto" data-k="teknik_kar_603h">Teknik kâr 603 hariç (9 ay)</button></th>
+          </tr></thead>
+          <tbody data-draw="oto_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RAKİPLER -->
+  <section id="rakip" class="page" data-page="rakip" hidden>
+    <h2>Rakip karşılaştırması: Türkiye, Anadolu, Sompo, AXA, Allianz, HDI</h2>
+    <p class="note" style="margin: var(--cds-gap-xs) 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted)">Şirket geneli: toplam üretim, branş payları, portföy karması, kârlılık ve satış kanalı. Oca-Kas satırları prim üretimi istatistiğinden, 9 ay satırları mali tablolardan. Altı çizili değer altı şirket içinde en iyisi; vurgulanan şirket koyu.</p>
+
+    <div class="card" id="rakip-tablo" style="margin-top: var(--cds-gap-md)">
+      <h2>Göstergeler</h2>
+      <div class="tblwrap" style="max-height: none">
+        <table class="rakip-tbl" data-source="rakip" data-row-key="metrik">
+          <thead><tr>
+            <th data-field="metrik" class="l">Gösterge</th>
+            <th data-field="donem" class="l opt">Dönem</th>
+            <th data-field="c1020">Türkiye</th>
+            <th data-field="c1005">Anadolu</th>
+            <th data-field="c1035">Sompo</th>
+            <th data-field="c1009">AXA</th>
+            <th data-field="c1004">Allianz</th>
+            <th data-field="c1022">HDI</th>
+            <th data-field="c9003">Sektör</th>
+          </tr></thead>
+          <tbody data-draw="rakip_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: var(--cds-gap-md)">
+      <div class="card" id="rakip-trend">
+        <div class="bar"><h2>Pazar payı gelişimi</h2>
+          <select class="dash-select" data-draw="trend_select" aria-label="Branş" data-source="pay_trend"></select></div>
+        <p class="note">Yılbaşından itibaren kümülatif prim payı; eksen YY/AA dönem sonu (25/12 = 2025 yılı, 26/03 = 2026 ilk çeyrek). Kesikli çizgi yıl başı. Kaynak TSB Prim Üretimleri Sıralama dosyaları (her dosyanın son revizyonu).</p>
+        <div class="chart" data-draw="trend_chart" data-mode="rakip" data-source="pay_trend"></div>
+      </div>
+      <div class="card" id="rakip-karma">
+        <h2>Portföy karması, Ocak-Kasım 2026</h2>
+        <p class="note">Şirketin toplam prim üretiminin branşlara dağılımı (TSB Prim Üretimleri Sıralama 2026/11). Vurgulanan şirket rakip setinde değilse ayrıca eklenir.</p>
+        <div class="chart" data-draw="karma_chart" data-source="pay_trend"></div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: var(--cds-gap-md)">
+      <div class="card" id="rakip-kar">
+        <h2>Teknik kâr, mali kâr ve net kâr (9 ay)</h2>
+        <p class="note">Şirket geneli, 9 aylık mali tablolar, mlr TL. Teknik kâr + mali kâr = vergi öncesi kâr.</p>
+        <div class="chart" data-draw="rakip_kar_chart" data-source="sirket_g"></div>
+      </div>
+      <div class="card" id="rakip-kanal">
+        <div class="bar"><h2>Satış kanalı dağılımı, Oca-Kas</h2>
+          <div class="seg" aria-label="Kanal kapsamı"><button data-kk="Toplam" aria-pressed="true">Toplam</button><button data-kk="Kasko" aria-pressed="false">Kasko</button><button data-kk="Trafik" aria-pressed="false">Trafik</button></div></div>
+        <p class="note">Primin kanallara dağılımı (TSB Satış Kanalı Bazında Primler 2026/11). Toplam, hayat dahil tüm branşlar.</p>
+        <div class="chart" data-draw="kanal_chart" data-source="kanal"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MALİ -->
+  <section id="mali" class="page" data-page="mali" hidden>
+    <style>.tsb input.msearch { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 12rem; }</style>
+    <div class="bar">
+      <h2>Mali kâr-zarar (9 ay): <span data-draw="mali_ad">—</span></h2>
+      <div class="seg" aria-label="Görünüm">
+        <button data-mk="sektor" aria-pressed="true">Sektör</button>
+        <button data-mk="secili" aria-pressed="false">Vurgulanan şirket</button>
+      </div>
+    </div>
+    <div class="tiles" style="margin-top: var(--cds-gap-sm)">
+      <div class="tile"><span class="lbl">Mali kâr (mlr TL)</span><span class="val" data-draw="mali_kpi" data-k="mali_kar">—</span><span class="sub">Mali kârlılık <span data-draw="mali_kpi" data-k="mali_karlilik">—</span> (mali kâr / prim)</span></div>
+      <div class="tile"><span class="lbl">Yatırım gelirleri (mlr TL)</span><span class="val" data-draw="mali_kpi" data-k="yatirim_gelir">—</span><span class="sub">Teknik bölüme aktarım <span data-draw="mali_kpi" data-k="aktarim_orani">—</span></span></div>
+      <div class="tile"><span class="lbl">Teknik bölüme aktarılan (mlr TL)</span><span class="val" data-draw="mali_kpi" data-k="aktarilan">—</span><span class="sub">Hesap 673</span></div>
+      <div class="tile"><span class="lbl">Diğer yatırım giderleri (mlr TL)</span><span class="val" data-draw="mali_kpi" data-k="diger_yat_gider">—</span><span class="sub">Diğer faaliyet <span data-draw="mali_kpi" data-k="diger_faaliyet">—</span></span></div>
+      <div class="tile"><span class="lbl">Vergi öncesi kâr (mlr TL)</span><span class="val" data-draw="mali_kpi" data-k="vergi_oncesi">—</span><span class="sub">Teknik kâr <span data-draw="mali_kpi" data-k="teknik_kar">—</span></span></div>
+      <div class="tile"><span class="lbl">Net kâr (mlr TL)</span><span class="val" data-draw="mali_kpi" data-k="net_kar">—</span><span class="sub">Vergi <span data-draw="mali_kpi" data-k="vergi">—</span>, efektif <span data-draw="mali_kpi" data-k="efektif_vergi">—</span></span></div>
+    </div>
+    <p class="note" style="margin: var(--cds-gap-xs) 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted)">Sektör mali kârı 2025/9'da <span data-draw="kpi" data-g="Mali Kar" data-kind="v25" data-source="sektor_kpi" data-field="y2025" data-where="gosterge=Mali Kar">—</span> mlr TL idi (<span data-draw="kpi" data-g="Mali Kar" data-kind="delta" data-good="up" data-source="kpi_degisim" data-field="degisim" data-where="gosterge=Mali Kar">—</span>); mali kârlılık <span data-draw="kpi" data-g="Mali Karlılık" data-kind="v25" data-source="sektor_kpi" data-field="y2025" data-where="gosterge=Mali Karlılık">—</span>.</p>
+
+    <div class="grid" style="margin-top: var(--cds-gap-md)">
+      <div class="card" id="mali-kopru">
+        <h2>Teknik kârdan net kâra</h2>
+        <p class="note">Mali kâr = yatırım gelirleri + teknik bölüme aktarılan + diğer yatırım giderleri + diğer faaliyet gelir/gider. Gri çubuklar ara toplam, mlr TL.</p>
+        <div class="chart" data-draw="mali_waterfall" data-source="mali"></div>
+      </div>
+      <div class="card" id="mali-kalem">
+        <h2>Yatırım gelir ve giderleri, kalem bazında</h2>
+        <p class="note">Hesap 66 ve 67 alt kalemleri; teknik bölüme aktarılan (673) hariç. mlr TL.</p>
+        <div class="chart tall" data-draw="mali_kalem_chart" data-source="mali_kalem"></div>
+      </div>
+      <div class="card" id="mali-fin">
+        <h2>Finansal yatırım gelirlerinin kaynağı</h2>
+        <p class="note">Hesap 660 alt kırılımı: faiz, kupon ve temettü türü gelirler, mlr TL.</p>
+        <div class="chart" data-draw="mali_fin_chart" data-source="mali_kalem"></div>
+      </div>
+      <div class="card" id="mali-df">
+        <h2>Diğer faaliyet gelir ve giderleri</h2>
+        <p class="note">Hesap 68 alt kalemleri: karşılıklar (şüpheli alacak, kıdem vb.), reeskont, ertelenmiş vergi ve diğerleri, mlr TL.</p>
+        <div class="chart" data-draw="mali_df_chart" data-source="mali_kalem"></div>
+      </div>
+    </div>
+
+    <div class="card" id="mali-sirket" style="margin-top: var(--cds-gap-md)">
+      <h2>Şirketlerde teknik ve mali kâr</h2>
+      <p class="note">Vergi öncesi kâra göre ilk 15 şirket; vurgulanan şirket listede değilse en alta eklenir. mlr TL.</p>
+      <div class="chart tall" data-draw="mali_sirket_chart" data-source="mali"></div>
+    </div>
+
+    <div class="card" id="mali-tablo" style="margin-top: var(--cds-gap-md)">
+      <div class="bar"><h2>Şirket bazında mali sonuçlar</h2><input class="msearch" type="search" placeholder="Şirket ara" aria-label="Şirket ara"></div>
+      <p class="note">Tutarlar mlr TL. Aktarım oranı = teknik bölüme aktarılan / yatırım gelirleri. Satıra tıklayınca o şirket vurgulanır.</p>
+      <div class="tblwrap">
+        <table class="mali-tbl" data-source="mali" data-row-key="kod">
+          <thead><tr>
+            <th data-field="sirket" class="l"><button class="srt" data-t="mali" data-k="sirket">Şirket</button></th>
+            <th data-field="prim" class="opt"><button class="srt" data-t="mali" data-k="prim">Prim</button></th>
+            <th data-field="teknik_kar"><button class="srt" data-t="mali" data-k="teknik_kar">Teknik kâr</button></th>
+            <th data-field="yatirim_gelir" class="opt"><button class="srt" data-t="mali" data-k="yatirim_gelir">Yatırım gel.</button></th>
+            <th data-field="aktarilan" class="opt"><button class="srt" data-t="mali" data-k="aktarilan">Aktarılan</button></th>
+            <th data-field="diger_yat_gider" class="opt"><button class="srt" data-t="mali" data-k="diger_yat_gider">Diğer yat. gid.</button></th>
+            <th data-field="diger_faaliyet" class="opt"><button class="srt" data-t="mali" data-k="diger_faaliyet">Diğer faal.</button></th>
+            <th data-field="mali_kar"><button class="srt" data-t="mali" data-k="mali_kar">Mali kâr</button></th>
+            <th data-field="mali_karlilik"><button class="srt" data-t="mali" data-k="mali_karlilik">Mali kârlılık</button></th>
+            <th data-field="vergi_oncesi"><button class="srt" data-t="mali" data-k="vergi_oncesi">Vergi öncesi</button></th>
+            <th data-field="vergi" class="opt"><button class="srt" data-t="mali" data-k="vergi">Vergi</button></th>
+            <th data-field="net_kar"><button class="srt" data-t="mali" data-k="net_kar">Net kâr</button></th>
+            <th data-field="efektif_vergi" class="opt"><button class="srt" data-t="mali" data-k="efektif_vergi">Efektif vergi</button></th>
+            <th data-field="aktarim_orani" class="opt"><button class="srt" data-t="mali" data-k="aktarim_orani">Aktarım oranı</button></th>
+          </tr></thead>
+          <tbody data-draw="mali_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary>Tanımlar ve kapsam</summary>
+    <dl>
+      <dt>Dönem</dt><dd>İki dönem bir arada. Prim üretimi, pazar payı, sıra, büyüme ve adet: 01.01–30.11.2026 kümülatif, karşılaştırma 01.01–30.11.2025 (TSB 2026/11 prim-adet istatistikleri). Kârlılık, hasar/prim, gider, mali kâr, özkaynak ve aktif: 01.01–30.09.2026 kümülatif, karşılaştırma 01.01–30.09.2025 (TSB'nin 06.11.2026 tarihli mali tablo yayını); bunlar "(9 ay)" ile etiketli.</dd>
+      <dt>Prim üretimi</dt><dd>TSB prim üretim istatistiği (Prim Üretimleri Sıralama, Kasko ve Trafik Prim Adet dosyaları). Mali tablodaki brüt yazılan prim ile tanım ve kapsam farkı olabilir; Oca-Kas ve 9 ay rakamları birbirinden çıkarılarak ay hesabı yapılmamalı.</dd>
+      <dt>Tutarlar</dt><dd>Milyar TL (mlr TL), nominal.</dd>
+      <dt>Hasar/prim oranı</dt><dd>Gerçekleşen hasar / kazanılmış prim, TSB'nin hesapladığı haliyle (DERK dahil). Net oran reasürans payları düşülmüş tutarlarla.</dd>
+      <dt>603 hariç teknik kâr</dt><dd>Branş teknik kârından hesap 603 (teknik olmayan bölümden aktarılan yatırım gelirleri) çıkarılmış hali; TSB Gelir Tablosu Detay 2026/9, kasko (717) ve trafik (715, yeşil kart dahil) sayfaları. Bileşik ve gider oranı TSB tarafından yayınlanmadığı için panelde gösterilmiyor.</dd>
+      <dt>Pazar payı gelişimi</dt><dd>TSB Prim Üretimleri Sıralama dosyaları 2025/12, 2026/3, 2026/6, 2026/9, 2026/10, 2026/11 (her birinin son revizyonu); 2025 ara dönemleri 2026 dosyalarındaki önceki yıl sütunlarından. Yılbaşından itibaren kümülatif.</dd>
+      <dt>Portföy karması</dt><dd>Diğer kara araçları sorumluluk = kara araçları sorumluluk eksi trafik; diğer hayat dışı = hayat dışı toplamdan gösterilen branşlar çıkarılmış kalan (kaza, nakliyat, genel sorumluluk, finansal kayıplar vb.).</dd>
+      <dt>Satış kanalı</dt><dd>TSB Satış Kanalı Bazında Primler 2026/11; merkez, acente, banka, broker ve diğer. Toplam satırı hayat ve hayat dışı tüm branşları içerir.</dd>
+      <dt>Teknik kâr</dt><dd>Gelir tablosundaki teknik kâr/zarar; teknik olmayan bölümden aktarılan yatırım gelirleri dahildir.</dd>
+      <dt>Özkaynak kârlılığı</dt><dd>9 aylık vergi sonrası kâr / 30.09 özkaynak, yıllıklandırılmamış (TSB özet tablosuyla aynı yöntem).</dd>
+      <dt>Aktif</dt><dd>Cari ve cari olmayan varlıklar toplamı.</dd>
+      <dt>Mali kâr</dt><dd>TSB tanımı: yatırım gelirleri (66) + yatırım giderleri (67) + diğer faaliyet gelir ve giderleri (68). Teknik kâr + mali kâr = vergi öncesi kâr.</dd>
+      <dt>Teknik bölüme aktarılan</dt><dd>Hesap 673: yatırım gelirlerinden hayat dışı teknik bölüme aktarılan kısım. Aynı tutar teknik kârın içinde gelir olarak yer alır.</dd>
+      <dt>Diğer yatırım giderleri</dt><dd>Hesap 67'den 673 çıkarılmış hali: yönetim, değer azalışı, kambiyo zararı, amortisman vb.</dd>
+      <dt>Mali kârlılık</dt><dd>Mali kâr / brüt yazılan prim (TSB özet tablosuyla aynı).</dd>
+      <dt>Efektif vergi</dt><dd>Vergi ve yasal yükümlülükler / vergi öncesi kâr; vergi öncesi kârı negatif olan şirketlerde gösterilmez.</dd>
+    </dl>
+    <dl>
+      <dt>Kapsam dışı</dt><dd>Aveon Global, Emaa ve AcnTurk'ten veri gelmemiş. Reasürans şirketleri ve emeklilik fon gelirleri prim tablolarında yok. Primi sıfır veya negatif olan şirketler listede gösterilmiyor. Haziran tarihli bilanço özet dosyası, ayrı faaliyet giderleri dosyası ve hesap bazında detay gelir tablosu bu sürümde kullanılmadı.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+(() => {
+  const L = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', ' TL'] });
+  const f1 = L.format(',.1f'), f2 = L.format(',.2f'), f0 = L.format(',.0f');
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  const mlr = (v) => !isNum(v) ? '—' : (Math.abs(v) < 10 ? f2(v) : f1(v));
+  const pct = (v) => !isNum(v) ? '—' : (v < 0 ? '-%' : '%') + f1(Math.abs(v) * 100);
+  const chg = (v) => !isNum(v) ? '—' : (v >= 0 ? '+%' : '-%') + f1(Math.abs(v) * 100);
+  const pp = (v) => !isNum(v) ? '—' : (v >= 0 ? '+' : '-') + f1(Math.abs(v) * 100) + ' puan';
+  const RATIO = (g) => /Oranı|Karlılı/.test(g);
+  window.TSB = { L, f0, f1, f2, mlr, pct, chg, pp, RATIO, isNum,
+    sort: { brans: { k: 'p11_2026', d: -1 }, sirket: { k: 'prim11', d: -1 }, oto: { k: 'prim11', d: -1 }, mali: { k: 'vergi_oncesi', d: -1 } },
+    q: '' };
+  window.TSB.sel = () => Number(dash.params().sirket ?? 1009);
+  window.TSB.ob = () => dash.params().oto_brans || 'Kasko';
+  window.TSB.sorter = (t) => {
+    const s = window.TSB.sort[t];
+    return (a, b) => {
+      const x = a[s.k], y = b[s.k];
+      if (typeof x === 'string' || typeof y === 'string') return s.d * String(x ?? '').localeCompare(String(y ?? ''), 'tr');
+      return s.d * ((isNum(x) ? x : -Infinity) - (isNum(y) ? y : -Infinity));
+    };
+  };
+  window.TSB.tip = (el) => {
+    let tt = el.querySelector('.tt');
+    if (!tt) { tt = document.createElement('div'); tt.className = 'tt'; tt.hidden = true; el.appendChild(tt); }
+    const show = (ev, title, lines) => {
+      tt.replaceChildren();
+      const t = document.createElement('div'); t.className = 't'; t.textContent = title; tt.appendChild(t);
+      lines.forEach((ln) => { const d = document.createElement('div'); d.textContent = ln; tt.appendChild(d); });
+      tt.hidden = false;
+      const r = el.getBoundingClientRect();
+      let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+      const w = tt.offsetWidth, h = tt.offsetHeight;
+      if (x + w > r.width) x = Math.max(0, ev.clientX - r.left - w - 12);
+      if (y + h > r.height) y = Math.max(0, ev.clientY - r.top - h - 12);
+      tt.style.left = x + 'px'; tt.style.top = y + 'px';
+    };
+    return { show, hide: () => { tt.hidden = true; } };
+  };
+  window.TSB.measure = (svg, texts, cls) => {
+    const g = svg.append('g').attr('opacity', 0);
+    let m = 0;
+    texts.forEach((t) => { const n = g.append('text').attr('class', cls || '').style('font-size', 'var(--cds-font-size-caption)').text(t).node(); m = Math.max(m, n.getComputedTextLength()); });
+    g.remove();
+    return m;
+  };
+  window.TSB.axisStyle = (g) => {
+    g.attr('font-size', null).attr('font-family', null);
+    g.selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
+    g.selectAll('.domain').style('stroke', 'var(--cds-chart-axis)');
+    g.selectAll('line').style('stroke', 'var(--cds-chart-grid)');
+  };
+})();
+</script>
+
+<script>
+dash.calc('kpi_degisim', {
+  inputs: ['sektor_kpi', 'prim11_sektor'],
+  title: 'Geçen yıla göre değişim',
+  description: 'Tutarlarda yüzde değişim, oranlarda puan farkı (2026 eksi 2025; aynı dönem).',
+  fn: (sektor_kpi, prim11_sektor) => [...sektor_kpi, ...prim11_sektor].map((r) => {
+    const oran = /Oranı|Karlılı/.test(r.gosterge);
+    return { gosterge: r.gosterge, tur: oran ? 'puan' : 'yuzde', degisim: oran ? r.y2026 - r.y2025 : r.y2026 / r.y2025 - 1 };
+  }),
+});
+
+dash.calc('brans_g', {
+  inputs: ['brans', 'prim11_brans'],
+  title: 'Branşlar: 9 aylık mali veriler ve Oca-Kas prim üretimi',
+  description: 'brans satırlarına prim11_brans içindeki Ocak-Kasım prim üretimi alanları (p11_2026, p11_2025, buyume11) branş adına göre eklenir.',
+  fn: (brans, p) => brans.map((r) => ({ ...r, ...(p.find((x) => x.brans === r.brans) || {}) })),
+});
+dash.calc('sirket_g', {
+  inputs: ['sirket', 'prim11_sirket'],
+  title: 'Şirketler: 9 aylık mali veriler ve Oca-Kas prim üretimi',
+  description: 'sirket satırlarına prim11_sirket içindeki Ocak-Kasım alanları (prim11, prim11_2025, pazar_payi11, sira11, buyume11) şirket koduna göre eklenir.',
+  fn: (sirket, p) => sirket.map((r) => ({ prim11: null, pazar_payi11: null, sira11: null, buyume11: null, ...r, ...(p.find((x) => x.kod === r.kod) || {}) })),
+});
+dash.calc('oto_g', {
+  inputs: ['oto', 'prim11_oto', 'oto603'],
+  title: 'Kasko ve trafik: 9 aylık mali veriler ve Oca-Kas prim, adet',
+  description: 'oto satırlarına prim11_oto içindeki Ocak-Kasım alanları (prim11, pazar_payi11, sira11, buyume11, adet11 bin) ve oto603 içindeki 9 aylık aktarılan yatırım geliri (aktarilan603) ile 603 hariç teknik kâr eklenir; gider ve bileşik oran çıkarılır.',
+  fn: (oto, p, t) => oto.map((r) => { const { gider_orani, bilesik_oran, ...rest } = r; return { prim11: null, pazar_payi11: null, adet11: null, aktarilan603: null, teknik_kar_603h: null, ...rest, ...(p.find((x) => x.brans === r.brans && x.kod === r.kod) || {}), ...(t.find((x) => x.brans === r.brans && x.kod === r.kod) || {}) }; }),
+});
+
+window.TSB.RAKIP = [1020, 1005, 1035, 1009, 1004, 1022];
+dash.calc('rakip', {
+  inputs: ['sirket_g', 'oto_g', 'kanal', 'pay_trend', 'sektor_kpi'],
+  title: 'Rakip karşılaştırma tablosu',
+  description: 'Türkiye, Anadolu, Sompo, AXA, Allianz, HDI ve sektör için Oca-Kas toplam ve branş pazar payları (pay_trend 2026-11), 9 aylık şirket kârlılığı, kasko ve trafikte 603 hariç teknik kâr, Oca-Kas kanal payları; her satır bir gösterge, cKOD sütunları şirket değeri.',
+  fn: (sirket, oto, kanal, pt, kpi) => {
+    const K = [1020, 1005, 1035, 1009, 1004, 1022];
+    const sk = (g) => (kpi.find((x) => x.gosterge === g) || {}).y2026 ?? null;
+    const rows = [];
+    const add = (metrik, donem, birim, f, sek) => { const r = { metrik, donem, birim }; K.forEach((k) => { r['c' + k] = f(k); }); r.c9003 = sek; rows.push(r); };
+    const S = (k, f) => { const r = sirket.find((x) => x.kod === k); return r && TSB.isNum(r[f]) ? r[f] : null; };
+    const O = (b, k, f) => { const r = oto.find((x) => x.brans === b && x.kod === k); return r && TSB.isNum(r[f]) ? r[f] : null; };
+    const C = (kap, k, f) => { const r = kanal.find((x) => x.kapsam === kap && x.kod === k); return r ? r[f] : null; };
+    const P = (b, k, f) => { const r = pt.find((x) => x.donem === '2026-11' && x.brans === b && x.kod === k); return r && TSB.isNum(r[f]) ? r[f] : null; };
+    add('Toplam prim', 'Oca-Kas', 'mlr', (k) => P('Genel toplam', k, 'prim'), P('Genel toplam', 9003, 'prim'));
+    add('Toplam pazar payı', 'Oca-Kas', 'pct', (k) => P('Genel toplam', k, 'pay'), 1);
+    add('Toplam sıra', 'Oca-Kas', 'sira', (k) => P('Genel toplam', k, 'sira'), null);
+    add('Toplam büyüme', 'Oca-Kas', 'chg', (k) => P('Genel toplam', k, 'buyume'), P('Genel toplam', 9003, 'buyume'));
+    ['Hayat dışı', 'Kasko', 'Trafik', 'Sağlık', 'Yangın ve doğal afetler', 'Genel zararlar'].forEach((b) => {
+      add(b + ' payı', 'Oca-Kas, pay', 'pct', (k) => P(b, k, 'pay'), 1);
+    });
+    add('Brüt hasar/prim', '9 ay', 'pct', (k) => S(k, 'brut_hp'), sk('Brüt Hasar Prim Oranı'));
+    add('Teknik kâr', '9 ay', 'mlr', (k) => S(k, 'teknik_kar'), sk('Teknik Kar'));
+    add('Mali kâr', '9 ay', 'mlr', (k) => S(k, 'mali_kar'), sk('Mali Kar'));
+    add('Vergi sonrası kâr', '9 ay', 'mlr', (k) => S(k, 'net_kar'), sk('Bilanço Karı (vergi sonrası)'));
+    add('Özkaynak kârlılığı', '9 ay', 'pct', (k) => S(k, 'ozkaynak_karliligi'), sk('Özkaynak Karlılığı'));
+    add('Özkaynak', '9 ay', 'mlr', (k) => S(k, 'ozkaynak'), sk('Özkaynaklar'));
+    add('Kasko teknik kâr, 603 hariç', '9 ay, branş', 'mlr', (k) => O('Kasko', k, 'teknik_kar_603h'), O('Kasko', 9003, 'teknik_kar_603h'));
+    add('Trafik teknik kâr, 603 hariç', '9 ay, branş', 'mlr', (k) => O('Trafik', k, 'teknik_kar_603h'), O('Trafik', 9003, 'teknik_kar_603h'));
+    [['acente_pay', 'Acente payı'], ['banka_pay', 'Banka payı'], ['broker_pay', 'Broker payı'], ['merkez_pay', 'Merkez payı']].forEach(([f, l]) => {
+      add(l, 'Oca-Kas, kanal', 'pct', (k) => C('Toplam', k, f), C('Toplam', 9003, f));
+    });
+    return rows;
+  },
+});
+
+document.querySelectorAll('.tsb [data-tab]').forEach((b) => b.addEventListener('click', () => { dash.setParams({ sekme: b.dataset.tab }); dash.setLink(b.dataset.tab); }));
+document.querySelectorAll('.tsb [data-ob]').forEach((b) => b.addEventListener('click', () => dash.setParams({ oto_brans: b.dataset.ob })));
+document.querySelectorAll('.tsb [data-kk]').forEach((b) => b.addEventListener('click', () => dash.setParams({ kanal_kapsam: b.dataset.kk })));
+document.querySelectorAll('.tsb .srt').forEach((b) => b.addEventListener('click', () => {
+  const t = b.dataset.t, k = b.dataset.k, s = TSB.sort[t];
+  if (s.k === k) s.d = -s.d; else { s.k = k; s.d = (k === 'sirket' || k === 'brans' || k === 'tip' || k === 'sira' || k === 'sira11') ? 1 : -1; }
+  document.querySelectorAll(`.tsb .srt[data-t="${t}"]`).forEach((o) => o.parentElement.setAttribute('aria-sort', o.dataset.k === s.k ? (s.d > 0 ? 'ascending' : 'descending') : 'none'));
+  dash.draw(t + '_tbody');
+}));
+document.querySelectorAll('.tsb .search').forEach((i) => i.addEventListener('input', () => { TSB.q = i.value.toLocaleLowerCase('tr'); dash.draw('sirket_tbody'); }));
+document.querySelectorAll('.tsb .sirket-tbl, .tsb .oto-tbl').forEach((t) => t.addEventListener('click', (ev) => {
+  const tr = ev.target.closest('tr[data-kod]');
+  if (tr && tr.dataset.kod !== '9003') dash.setParams({ sirket: Number(tr.dataset.kod) });
+}));
+
+dash.onData(() => {
+  const tab = dash.params().sekme || 'sektor';
+  document.querySelectorAll('.tsb [data-page]').forEach((s) => { s.hidden = s.dataset.page !== tab; });
+  document.querySelectorAll('.tsb [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  const ob = TSB.ob();
+  document.querySelectorAll('.tsb [data-ob]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ob === ob)));
+  const kk = dash.params().kanal_kapsam || 'Toplam';
+  document.querySelectorAll('.tsb [data-kk]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kk === kk)));
+  document.querySelectorAll('.tsb .srt').forEach((o) => { const s = TSB.sort[o.dataset.t]; o.parentElement.setAttribute('aria-sort', o.dataset.k === s.k ? (s.d > 0 ? 'ascending' : 'descending') : 'none'); });
+});
+
+const named = document.getElementById(location.hash.slice(1));
+if (named && named.dataset.page) dash.setParams({ sekme: named.dataset.page });
+</script>
+
+<script>
+dash.draw('kpi', (el) => {
+  const id = el.dataset.kind === 'delta' ? 'kpi_degisim' : (el.dataset.source || 'sektor_kpi');
+  const d = dash.data(id);
+  el.classList.remove('up-good', 'up-bad');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const r = d.data.find((x) => x.gosterge === el.dataset.g);
+  if (!r) { el.textContent = '—'; return; }
+  if (el.dataset.kind === 'delta') {
+    el.textContent = r.tur === 'puan' ? TSB.pp(r.degisim) : TSB.chg(r.degisim);
+    if (el.dataset.good) { const good = el.dataset.good === 'up' ? r.degisim >= 0 : r.degisim <= 0; el.classList.add(good ? 'up-good' : 'up-bad'); }
+  } else {
+    const v = el.dataset.kind === 'v25' ? r.y2025 : r.y2026;
+    el.textContent = TSB.RATIO(r.gosterge) ? TSB.pct(v) : TSB.mlr(v);
+  }
+});
+
+dash.draw('sirket_select', (sel) => {
+  const g = dash.data('sirket_g');
+  const rows = g.status === 'ok' ? g.data.slice().sort((a, b) => a.sirket.localeCompare(b.sirket, 'tr')) : [];
+  sel.replaceChildren(...rows.map((r) => new Option(r.sirket, String(r.kod))));
+  sel.value = String(TSB.sel());
+  sel.onchange = () => dash.setParams({ sirket: Number(sel.value) });
+});
+
+dash.draw('secili_ad', (el) => {
+  const g = dash.data('sirket_g');
+  el.replaceChildren();
+  const r = g.status === 'ok' ? g.data.find((x) => x.kod === TSB.sel()) : null;
+  if (!r) { el.textContent = '—'; return; }
+  const s = document.createElement('span');
+  s.dataset.source = 'sirket_g'; s.dataset.field = 'sirket'; s.dataset.where = 'kod=' + r.kod;
+  s.textContent = r.sirket; el.appendChild(s);
+});
+
+dash.draw('sec_kpi', (el) => {
+  const g = dash.data('sirket_g');
+  el.replaceChildren();
+  const r = g.status === 'ok' ? g.data.find((x) => x.kod === TSB.sel()) : null;
+  if (!r) { el.textContent = '—'; return; }
+  const k = el.dataset.k, v = r[k];
+  const s = document.createElement('span');
+  s.dataset.source = 'sirket_g'; s.dataset.field = k; s.dataset.where = 'kod=' + r.kod;
+  s.textContent = k.startsWith('sira') ? TSB.f0(v) : (/payi|_hp|karliligi/.test(k) ? TSB.pct(v) : TSB.mlr(v));
+  el.appendChild(s);
+});
+
+dash.draw('oto_baslik', (el) => { el.textContent = TSB.ob(); });
+
+dash.draw('oto_kpi', (el) => {
+  const g = dash.data('oto_g');
+  el.replaceChildren();
+  const ob = TSB.ob(), kod = el.dataset.who === 'sektor' ? 9003 : TSB.sel();
+  const r = g.status === 'ok' ? g.data.find((x) => x.brans === ob && x.kod === kod) : null;
+  if (!r) { el.textContent = '—'; return; }
+  const k = el.dataset.k, v = r[k];
+  const s = document.createElement('span');
+  s.dataset.source = 'oto_g'; s.dataset.field = k; s.dataset.where = 'brans=' + ob + '&kod=' + kod;
+  s.textContent = /payi|_hp|oran/.test(k) ? TSB.pct(v) : TSB.mlr(v);
+  if (/teknik_kar/.test(k) && v < 0) s.className = 'neg';
+  el.appendChild(s);
+});
+</script>
+
+<script>
+const cell = (tr, text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; };
+
+dash.draw('brans_tbody', (tb) => {
+  const g = dash.data('brans_g');
+  tb.replaceChildren();
+  if (g.status !== 'ok') return;
+  const main = g.data.filter((r) => r.grup !== 'Toplam').sort(TSB.sorter('brans'));
+  const tot = g.data.filter((r) => r.grup === 'Toplam');
+  [...main, ...tot].forEach((r) => {
+    const tr = document.createElement('tr');
+    if (r.grup === 'Toplam') tr.className = 'tot';
+    cell(tr, r.brans, 'l');
+    cell(tr, TSB.mlr(r.p11_2026)); cell(tr, TSB.mlr(r.p11_2025), 'opt');
+    cell(tr, TSB.chg(r.buyume11));
+    cell(tr, TSB.pct(r.hp_2026)); cell(tr, TSB.pct(r.hp_2025), 'opt');
+    cell(tr, TSB.mlr(r.teknik_kar_2026), r.teknik_kar_2026 < 0 ? 'neg' : ''); cell(tr, TSB.mlr(r.teknik_kar_2025), 'opt' + (r.teknik_kar_2025 < 0 ? ' neg' : ''));
+    cell(tr, TSB.pct(r.tko_2026), r.tko_2026 < 0 ? 'neg' : ''); cell(tr, TSB.pct(r.tko_2025), 'opt' + (r.tko_2025 < 0 ? ' neg' : ''));
+    tb.appendChild(tr);
+  });
+});
+
+dash.draw('sirket_tbody', (tb) => {
+  const g = dash.data('sirket_g');
+  tb.replaceChildren();
+  if (g.status !== 'ok') return;
+  const sel = TSB.sel(), q = TSB.q;
+  g.data.filter((r) => !q || r.sirket.toLocaleLowerCase('tr').includes(q)).sort(TSB.sorter('sirket')).forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = String(r.kod); tr.dataset.kod = String(r.kod); tr.style.cursor = 'pointer';
+    if (r.kod === sel) tr.className = 'sel';
+    cell(tr, TSB.isNum(r.sira11) ? TSB.f0(r.sira11) : '—'); cell(tr, r.sirket, 'l'); cell(tr, r.tip, 'l opt');
+    cell(tr, TSB.mlr(r.prim11)); cell(tr, TSB.pct(r.pazar_payi11));
+    cell(tr, TSB.pct(r.brut_hp)); cell(tr, TSB.pct(r.net_hp), 'opt');
+    cell(tr, TSB.mlr(r.teknik_kar), r.teknik_kar < 0 ? 'neg' : ''); cell(tr, TSB.mlr(r.mali_kar), 'opt' + (r.mali_kar < 0 ? ' neg' : ''));
+    cell(tr, TSB.mlr(r.net_kar), r.net_kar < 0 ? 'neg' : ''); cell(tr, TSB.mlr(r.ozkaynak), 'opt'); cell(tr, TSB.mlr(r.aktif), 'opt');
+    cell(tr, TSB.pct(r.ozkaynak_karliligi), r.ozkaynak_karliligi < 0 ? 'neg' : '');
+    tb.appendChild(tr);
+  });
+});
+
+dash.draw('oto_tbody', (tb) => {
+  const g = dash.data('oto_g');
+  tb.replaceChildren();
+  if (g.status !== 'ok') return;
+  const ob = TSB.ob(), sel = TSB.sel();
+  const rows = g.data.filter((r) => r.brans === ob);
+  const main = rows.filter((r) => r.kod !== 9003).sort(TSB.sorter('oto'));
+  const tot = rows.filter((r) => r.kod === 9003);
+  [...main, ...tot].forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = encodeURIComponent(r.brans) + ',' + r.kod; tr.dataset.kod = String(r.kod);
+    if (r.kod === 9003) tr.className = 'tot'; else { tr.style.cursor = 'pointer'; if (r.kod === sel) tr.className = 'sel'; }
+    cell(tr, r.sirket, 'l');
+    cell(tr, TSB.mlr(r.prim11)); cell(tr, TSB.pct(r.pazar_payi11)); cell(tr, TSB.isNum(r.adet11) ? TSB.f1(r.adet11) : '—', 'opt'); cell(tr, TSB.mlr(r.kaz_prim_net), 'opt');
+    cell(tr, TSB.pct(r.brut_hp), 'opt'); cell(tr, TSB.pct(r.net_hp));
+    cell(tr, TSB.mlr(r.teknik_kar), r.teknik_kar < 0 ? 'neg' : '');
+    cell(tr, TSB.mlr(r.aktarilan603), 'opt');
+    cell(tr, TSB.mlr(r.teknik_kar_603h), r.teknik_kar_603h < 0 ? 'neg' : '');
+    tb.appendChild(tr);
+  });
+});
+</script>
+
+<script>
+const hbar = (el, rows, opts) => {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth), rowH = 22, top = 4, bottom = 24;
+  const H = top + bottom + rows.length * rowH;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('font-family', 'var(--font-anthropic-sans)');
+  const left = Math.min(W * 0.45, TSB.measure(svg, rows.map(opts.label)) + 10);
+  const right = TSB.measure(svg, rows.map((r) => TSB.mlr(opts.value(r)))) + 10;
+  const x = d3.scaleLinear([0, d3.max(rows, opts.value) || 1], [left, W - right]).nice();
+  const y = d3.scaleBand(rows.map(opts.key), [top, H - bottom]).padding(0.25);
+  const ax = svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - left - right) / 80))).tickFormat((v) => TSB.f0(v)).tickSize(-(H - top - bottom)));
+  TSB.axisStyle(ax); ax.select('.domain').remove();
+  const tip = TSB.tip(el);
+  const g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('text').attr('x', left - 8).attr('y', (r) => y(opts.key(r)) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
+    .style('font-size', 'var(--cds-font-size-caption)').style('fill', (r) => opts.hi(r) ? 'var(--color-fg)' : 'var(--color-fg-muted)').style('font-weight', (r) => opts.hi(r) ? 600 : 400).text(opts.label);
+  g.append('rect').attr('x', left).attr('y', (r) => y(opts.key(r))).attr('height', y.bandwidth()).attr('width', (r) => Math.max(0, x(opts.value(r)) - left)).attr('rx', 3)
+    .style('fill', (r) => opts.hi(r) ? dash.colors[0] : 'var(--cds-chart-muted)');
+  g.append('text').attr('x', (r) => x(opts.value(r)) + 4).attr('y', (r) => y(opts.key(r)) + y.bandwidth() / 2).attr('dy', '0.35em')
+    .style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums').text((r) => TSB.mlr(opts.value(r)));
+  g.append('rect').attr('x', 0).attr('width', W).attr('y', (r) => y(opts.key(r))).attr('height', y.bandwidth()).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => tip.show(ev, opts.label(r), opts.lines(r))).on('mouseleave', tip.hide);
+};
+
+const SHORT = (n) => n.replace(/ (Anonim Türk Sigorta Şirketi|Sigorta AŞ|AŞ)$/, '').replace(/^Axa$/, 'AXA');
+
+dash.draw('rakip_tbody', (tb) => {
+  const g = dash.data('rakip');
+  tb.replaceChildren();
+  if (g.status !== 'ok') return;
+  const sel = TSB.sel();
+  const K = [...TSB.RAKIP, 9003];
+  const fmt = (b, v) => !TSB.isNum(v) ? '—' : b === 'mlr' ? TSB.mlr(v) : b === 'pct' ? TSB.pct(v) : b === 'chg' ? TSB.chg(v) : b === 'sira' ? TSB.f0(v) + '.' : TSB.f1(v);
+  let last = '';
+  g.data.forEach((r) => {
+    const grp = r.donem;
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.metrik;
+    if (last && grp !== last) tr.style.borderTop = '2px solid var(--color-border-line)';
+    last = grp;
+    cell(tr, r.metrik, 'l'); cell(tr, r.donem, 'l opt');
+    const vals = TSB.RAKIP.map((k) => r['c' + k]).filter(TSB.isNum);
+    const good = r.birim === 'sira' || /hasar/.test(r.metrik) ? Math.min(...vals) : Math.max(...vals);
+    const mark = !/kanal/.test(r.donem) && r.metrik !== 'Özkaynak';
+    K.forEach((k) => {
+      const v = r['c' + k];
+      let cls = (TSB.isNum(v) && v < 0 && r.birim === 'mlr') ? 'neg' : '';
+      const td = cell(tr, fmt(r.birim, v), cls);
+      if (k === sel) td.style.fontWeight = '600';
+      if (k !== 9003 && TSB.isNum(v) && vals.length > 1 && v === good && mark) td.style.boxShadow = 'inset 0 -2px 0 ' + dash.colors[0];
+      if (k === 9003) td.style.color = 'var(--color-fg-muted)';
+    });
+    tb.appendChild(tr);
+  });
+});
+
+dash.draw('trend_select', (sel) => {
+  const g = dash.data('pay_trend');
+  const B = g.status === 'ok' ? [...new Set(g.data.map((r) => r.brans))] : [];
+  const order = ['Genel toplam', 'Hayat dışı', 'Hayat', 'Kasko', 'Trafik', 'Kara araçları sorumluluk', 'Sağlık', 'Yangın ve doğal afetler', 'Genel zararlar'];
+  B.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  sel.replaceChildren(...B.map((b) => new Option(b, b)));
+  sel.value = dash.params().trend_brans || 'Genel toplam';
+  sel.onchange = () => dash.setParams({ trend_brans: sel.value });
+});
+
+dash.draw('trend_chart', (el) => {
+  const g = dash.data('pay_trend');
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  const sel = TSB.sel(), mode = el.dataset.mode;
+  const br = mode === 'rakip' ? (dash.params().trend_brans || 'Genel toplam') : TSB.ob();
+  const data = g.data.filter((r) => r.brans === br);
+  const per = [...new Set(data.map((r) => r.donem))].sort();
+  const kods = mode === 'rakip' ? TSB.RAKIP.slice() : [...new Set([...TSB.RAKIP, sel])];
+  const series = kods.map((k) => ({ k, rows: per.map((p) => data.find((r) => r.kod === k && r.donem === p)).filter(Boolean) })).filter((s) => s.rows.length);
+  if (!series.length) { el.textContent = 'Bu şirket için veri yok.'; return; }
+  const W = Math.max(280, el.clientWidth), H = 300, m = { t: 14, r: 0, b: 30, l: 0 };
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('font-family', 'var(--font-anthropic-sans)');
+  const all = series.flatMap((s) => s.rows.map((r) => r.pay));
+  const y = d3.scaleLinear([Math.max(0, d3.min(all) - 0.01), d3.max(all) + 0.005], [H - m.b, m.t]).nice();
+  m.l = TSB.measure(svg, y.ticks(5).map(TSB.pct)) + 10;
+  m.r = TSB.measure(svg, series.map((s) => SHORT(s.rows[s.rows.length - 1].sirket) + ' %00,0')) + 12;
+  const x = d3.scalePoint(per, [m.l + 6, W - m.r]);
+  const ay = svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(TSB.pct).tickSize(-(W - m.l - m.r)));
+  TSB.axisStyle(ay); ay.select('.domain').remove();
+  const step = Math.ceil(per.length / Math.max(2, Math.floor((W - m.l - m.r) / 44)));
+  const ax = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(per.filter((p, i) => i % step === 0 || i === per.length - 1)).tickFormat((p) => p.slice(2).replace('-', '/')).tickSize(0).tickPadding(8));
+  TSB.axisStyle(ax); ax.select('.domain').remove();
+  const yb = per.findIndex((p) => p.startsWith('2026'));
+  if (yb > 0) { const xm = (x(per[yb - 1]) + x(per[yb])) / 2; svg.append('line').attr('x1', xm).attr('x2', xm).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    svg.append('text').attr('x', xm - 4).attr('y', 2).attr('dy', '0.7em').attr('text-anchor', 'end').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg-muted)').text('2025');
+    svg.append('text').attr('x', xm + 4).attr('y', 2).attr('dy', '0.7em').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg-muted)').text('2026'); }
+  const hiK = (k) => k === sel;
+  const pal = (i, k) => mode === 'rakip' ? dash.colors[i % dash.colors.length] : (hiK(k) ? dash.colors[0] : 'var(--cds-chart-muted)');
+  const line = d3.line().x((r) => x(r.donem)).y((r) => y(r.pay));
+  const tip = TSB.tip(el);
+  series.sort((a, b) => (hiK(a.k) ? 1 : 0) - (hiK(b.k) ? 1 : 0)).forEach((s) => {
+    const i = kods.indexOf(s.k), c = pal(i, s.k), w = hiK(s.k) ? 2.5 : 1.5;
+    svg.append('path').datum(s.rows).attr('d', line).style('fill', 'none').style('stroke', c).style('stroke-width', w);
+    svg.append('g').selectAll('circle').data(s.rows).join('circle').attr('cx', (r) => x(r.donem)).attr('cy', (r) => y(r.pay)).attr('r', hiK(s.k) ? 3.5 : 2.5).style('fill', c)
+      .on('mousemove', (ev, r) => tip.show(ev, SHORT(r.sirket) + ', ' + r.donem.replace('-', '/'), [`${br} payı: ${TSB.pct(r.pay)} (${TSB.f0(r.sira)}. sıra)`, `Prim: ${TSB.mlr(r.prim)} mlr TL`])).on('mouseleave', tip.hide);
+    const lr = s.rows[s.rows.length - 1];
+    s.ly = y(lr.pay); s.c = c; s.lbl = SHORT(lr.sirket) + ' ' + TSB.pct(lr.pay); s.hi = hiK(s.k); s.show = mode === 'rakip' || s.hi;
+  });
+  const lbls = series.filter((s) => s.show).sort((a, b) => a.ly - b.ly);
+  for (let i = 1; i < lbls.length; i++) if (lbls[i].ly - lbls[i - 1].ly < 13) lbls[i].ly = lbls[i - 1].ly + 13;
+  lbls.forEach((s) => svg.append('text').attr('x', W - m.r + 6).attr('y', s.ly).attr('dy', '0.35em').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', s.hi ? 600 : 400).style('fill', mode === 'rakip' ? s.c : 'var(--color-fg)').text(s.lbl));
+});
+
+const hstack = (el, rows, CH, o) => {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth), rowH = 28, bottom = 22;
+  const svg = d3.select(el).append('svg').attr('width', '100%').style('display', 'block').style('font-family', 'var(--font-anthropic-sans)');
+  const left = TSB.measure(svg, rows.map((r) => SHORT(r.sirket))) + 10;
+  let lx = left, ly = 11;
+  const leg = svg.append('g');
+  CH.forEach(([f, l], i) => {
+    const t = leg.append('text').attr('x', lx + 14).attr('y', ly).attr('dy', '0.35em').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg-muted)').text(l);
+    const w = t.node().getComputedTextLength();
+    if (lx + 14 + w > W - 8 && lx > left) { lx = left; ly += 18; t.attr('x', lx + 14).attr('y', ly); }
+    leg.append('rect').attr('x', lx).attr('y', ly - 5).attr('width', 10).attr('height', 10).attr('rx', 2).style('fill', dash.colors[i % dash.colors.length]);
+    lx += 14 + w + 14;
+  });
+  const top = ly + 16, H = top + bottom + rows.length * rowH;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+  const x = d3.scaleLinear([0, 1], [left, W - 8]);
+  const y = d3.scaleBand(rows.map((r) => r.kod), [top, H - bottom]).padding(0.22);
+  const ax = svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(5).tickFormat(TSB.pct).tickSize(0).tickPadding(6));
+  TSB.axisStyle(ax); ax.select('.domain').remove();
+  const tip = TSB.tip(el), sel = TSB.sel();
+  rows.forEach((r) => {
+    const hi = r.kod === sel;
+    svg.append('text').attr('x', left - 8).attr('y', y(r.kod) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', hi ? 600 : 400).style('fill', hi || r.kod === 9003 ? 'var(--color-fg)' : 'var(--color-fg-muted)').text(SHORT(r.sirket));
+    let acc = 0;
+    CH.forEach(([f], i) => {
+      const v = r[f + '_pay'] || 0;
+      if (v > 0) {
+        svg.append('rect').attr('x', x(acc)).attr('width', Math.max(0, x(acc + v) - x(acc) - 1)).attr('y', y(r.kod)).attr('height', y.bandwidth()).style('fill', dash.colors[i % dash.colors.length]);
+        if (x(acc + v) - x(acc) > 26) svg.append('text').attr('x', x(acc) + 4).attr('y', y(r.kod) + y.bandwidth() / 2).attr('dy', '0.35em').style('font-size', 'var(--cds-font-size-caption)').style('fill', '#fff').style('font-variant-numeric', 'tabular-nums').text(TSB.f0(v * 100));
+      }
+      acc += v;
+    });
+    svg.append('rect').attr('x', 0).attr('width', W).attr('y', y(r.kod)).attr('height', y.bandwidth()).style('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, SHORT(r.sirket) + o.title(r), CH.map(([f, l]) => `${l}: ${TSB.pct(r[f + '_pay'])} (${TSB.mlr(r[f])} mlr TL)`))).on('mouseleave', tip.hide);
+  });
+};
+
+dash.draw('karma_chart', (el) => {
+  const g = dash.data('pay_trend');
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  const sel = TSB.sel();
+  const kods = [...TSB.RAKIP]; if (!kods.includes(sel)) kods.push(sel); kods.push(9003);
+  const P = (b, k) => { const r = g.data.find((x) => x.donem === '2026-11' && x.brans === b && x.kod === k); return r ? r.prim : 0; };
+  const CH = [['kasko', 'Kasko'], ['trafik', 'Trafik'], ['kas_diger', 'Diğer kara araç. sor.'], ['saglik', 'Sağlık'], ['yangin', 'Yangın'], ['gz', 'Genel zararlar'], ['hd_diger', 'Diğer hayat dışı'], ['hayat', 'Hayat']];
+  const rows = kods.map((k) => {
+    const nm = (g.data.find((x) => x.kod === k && x.donem === '2026-11') || {}).sirket;
+    if (!nm) return null;
+    const r = { kod: k, sirket: nm, kasko: P('Kasko', k), trafik: P('Trafik', k), saglik: P('Sağlık', k), yangin: P('Yangın ve doğal afetler', k), gz: P('Genel zararlar', k), hayat: P('Hayat', k) };
+    r.kas_diger = Math.max(0, P('Kara araçları sorumluluk', k) - r.trafik);
+    r.hd_diger = Math.max(0, P('Hayat dışı', k) - r.kasko - P('Kara araçları sorumluluk', k) - r.saglik - r.yangin - r.gz);
+    r.toplam = P('Genel toplam', k);
+    CH.forEach(([f]) => { r[f + '_pay'] = r.toplam ? r[f] / r.toplam : 0; });
+    return r;
+  }).filter(Boolean);
+  hstack(el, rows, CH, { title: (r) => ' (' + TSB.mlr(r.toplam) + ' mlr TL)' });
+});
+
+dash.draw('rakip_kar_chart', (el) => {
+  const g = dash.data('sirket_g');
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  const sel = TSB.sel();
+  const kods = [...TSB.RAKIP]; if (!kods.includes(sel)) kods.push(sel);
+  const rows = kods.map((k) => g.data.find((r) => r.kod === k)).filter(Boolean);
+  const F = [['teknik_kar', 'Teknik kâr'], ['mali_kar', 'Mali kâr'], ['net_kar', 'Vergi sonrası kâr']];
+  const W = Math.max(280, el.clientWidth), rowH = 50, top = 24, bottom = 24, H = top + bottom + rows.length * rowH;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('font-family', 'var(--font-anthropic-sans)');
+  const left = TSB.measure(svg, rows.map((r) => SHORT(r.sirket))) + 10;
+  const vals = rows.flatMap((r) => F.map(([f]) => r[f])).filter(TSB.isNum);
+  const pad = TSB.measure(svg, ['-00,00']) + 8;
+  const x = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [left + (d3.min(vals) < 0 ? pad : 0), W - pad]).nice();
+  const y = d3.scaleBand(rows.map((r) => r.kod), [top, H - bottom]).padding(0.15);
+  let lx = left;
+  F.forEach(([f, l], i) => { svg.append('rect').attr('x', lx).attr('y', 6).attr('width', 10).attr('height', 10).attr('rx', 2).style('fill', dash.colors[i]);
+    const t = svg.append('text').attr('x', lx + 14).attr('y', 11).attr('dy', '0.35em').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg-muted)').text(l); lx += 14 + t.node().getComputedTextLength() + 14; });
+  const ax = svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - left) / 80))).tickFormat((v) => TSB.f0(v)).tickSize(-(H - top - bottom)));
+  TSB.axisStyle(ax); ax.select('.domain').remove();
+  const tip = TSB.tip(el);
+  rows.forEach((r) => {
+    const y0 = y(r.kod), bh = y.bandwidth() / F.length, hi = r.kod === sel;
+    svg.append('text').attr('x', left - 8).attr('y', y0 + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', hi ? 600 : 400).style('fill', hi ? 'var(--color-fg)' : 'var(--color-fg-muted)').text(SHORT(r.sirket));
+    F.forEach(([f], j) => {
+      const v = r[f]; if (!TSB.isNum(v)) return;
+      const yy = y0 + j * bh;
+      svg.append('rect').attr('x', Math.min(x(0), x(v))).attr('width', Math.abs(x(v) - x(0))).attr('y', yy).attr('height', bh - 1).attr('rx', 2).style('fill', dash.colors[j]);
+      svg.append('text').attr('x', v < 0 ? x(v) - 4 : x(v) + 4).attr('y', yy + bh / 2).attr('dy', '0.35em').attr('text-anchor', v < 0 ? 'end' : 'start').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums').text(TSB.mlr(v));
+    });
+    svg.append('rect').attr('x', 0).attr('width', W).attr('y', y0).attr('height', y.bandwidth()).style('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, SHORT(r.sirket) + ', 9 ay', [`Teknik kâr: ${TSB.mlr(r.teknik_kar)} mlr TL`, `Mali kâr: ${TSB.mlr(r.mali_kar)} mlr TL`, `Vergi sonrası kâr: ${TSB.mlr(r.net_kar)} mlr TL`, `Özkaynak kârlılığı: ${TSB.pct(r.ozkaynak_karliligi)}`])).on('mouseleave', tip.hide);
+  });
+});
+
+
+dash.draw('kanal_chart', (el) => {
+  const g = dash.data('kanal');
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  const kk = dash.params().kanal_kapsam || 'Toplam', sel = TSB.sel();
+  const kods = [...TSB.RAKIP]; if (!kods.includes(sel)) kods.push(sel); kods.push(9003);
+  const rows = kods.map((k) => g.data.find((r) => r.kod === k && r.kapsam === kk)).filter(Boolean);
+  hstack(el, rows, [['acente', 'Acente'], ['banka', 'Banka'], ['broker', 'Broker'], ['merkez', 'Merkez'], ['diger', 'Diğer']], { title: (r) => ', ' + kk + ' (' + TSB.mlr(r.toplam) + ' mlr TL)' });
+});
+
+dash.draw('brans_chart', (el) => {
+  const g = dash.data('brans_g');
+  if (g.status !== 'ok') { el.replaceChildren(); return; }
+  const rows = g.data.filter((r) => r.grup === 'Branş' && r.p11_2026 > 0).sort((a, b) => b.p11_2026 - a.p11_2026);
+  hbar(el, rows, { key: (r) => r.brans, label: (r) => r.brans, value: (r) => r.p11_2026, hi: (r) => /kasko|Kara araçları sorumluluk/.test(r.brans),
+    lines: (r) => [`Prim Oca-Kas: ${TSB.mlr(r.p11_2026)} mlr TL`, `Büyüme Oca-Kas: ${TSB.chg(r.buyume11)}`, `Brüt H/P (9 ay): ${TSB.pct(r.hp_2026)} (2025: ${TSB.pct(r.hp_2025)})`] });
+});
+
+dash.draw('sirket_chart', (el) => {
+  const g = dash.data('sirket_g');
+  if (g.status !== 'ok') { el.replaceChildren(); return; }
+  const sel = TSB.sel();
+  const all = g.data.filter((r) => TSB.isNum(r.prim11)).sort((a, b) => b.prim11 - a.prim11);
+  const rows = all.slice(0, 15);
+  const s = all.find((r) => r.kod === sel);
+  if (s && !rows.includes(s)) rows.push(s);
+  hbar(el, rows, { key: (r) => String(r.kod), label: (r) => r.sirket.replace(/ (Anonim Türk Sigorta Şirketi|Sigorta AŞ|AŞ)$/, ''), value: (r) => r.prim11, hi: (r) => r.kod === sel,
+    lines: (r) => [`Prim Oca-Kas: ${TSB.mlr(r.prim11)} mlr TL (${TSB.f0(r.sira11)}. sıra)`, `Pazar payı Oca-Kas: ${TSB.pct(r.pazar_payi11)}`, `Brüt H/P (9 ay): ${TSB.pct(r.brut_hp)}`, `Net kâr (9 ay): ${TSB.mlr(r.net_kar)} mlr TL`] });
+});
+
+const scatter = (el, pts, o) => {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth), H = 400, m = { t: 12, r: 16, b: 36, l: 0 };
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('font-family', 'var(--font-anthropic-sans)');
+  const yv = pts.map(o.y).concat(o.refs.map((r) => r.v));
+  const y = d3.scaleLinear([Math.min(0, d3.min(yv)), d3.max(yv)], [H - m.b, m.t]).nice();
+  m.l = TSB.measure(svg, y.ticks(6).map(TSB.pct)) + 12;
+  const x = d3.scaleLinear([0, d3.max(pts, o.x)], [m.l, W - m.r]).nice();
+  const r = d3.scaleSqrt([0, d3.max(pts, o.size)], [3, Math.max(10, W / 45)]);
+  const ax = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 90))).tickFormat(TSB.pct).tickSize(-(H - m.t - m.b)));
+  TSB.axisStyle(ax); ax.select('.domain').remove();
+  const ay = svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(TSB.pct).tickSize(-(W - m.l - m.r)));
+  TSB.axisStyle(ay); ay.select('.domain').remove();
+  svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg-muted)').text(o.xlab);
+  o.refs.forEach((ref) => {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(ref.v)).attr('y2', y(ref.v))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1).style('stroke-dasharray', ref.dash);
+  });
+  const tip = TSB.tip(el);
+  const sorted = pts.slice().sort((a, b) => o.size(b) - o.size(a));
+  svg.append('g').selectAll('circle').data(sorted).join('circle')
+    .attr('cx', (d) => x(o.x(d))).attr('cy', (d) => y(o.y(d))).attr('r', (d) => r(o.size(d)))
+    .style('fill', (d) => o.hi(d) ? dash.colors[0] : 'var(--cds-chart-muted)').style('fill-opacity', (d) => o.hi(d) ? 0.95 : 0.55)
+    .style('stroke', (d) => o.hi(d) ? 'var(--color-fg)' : 'var(--color-bg)').style('stroke-width', (d) => o.hi(d) ? 1.5 : 1)
+    .on('mousemove', (ev, d) => tip.show(ev, o.label(d), o.lines(d))).on('mouseleave', tip.hide);
+  const h = pts.find(o.hi);
+  if (h) {
+    const cx = x(o.x(h)), cy = y(o.y(h)), rr = r(o.size(h));
+    const t = svg.append('text').attr('y', cy).attr('dy', '0.35em').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600).style('fill', 'var(--color-fg)').text(o.label(h));
+    const w = t.node().getComputedTextLength();
+    if (cx + rr + 6 + w > W - m.r) t.attr('x', cx - rr - 6).attr('text-anchor', 'end'); else t.attr('x', cx + rr + 6);
+  }
+};
+
+dash.draw('roe_chart', (el) => {
+  const g = dash.data('sirket_g');
+  if (g.status !== 'ok') { el.replaceChildren(); return; }
+  const sel = TSB.sel();
+  const pts = g.data.filter((d) => d.prim >= 5 && TSB.isNum(d.ozkaynak_karliligi) && TSB.isNum(d.ozkaynak));
+  const k = dash.data('sektor_kpi');
+  const roe = k.status === 'ok' ? (k.data.find((x) => x.gosterge === 'Özkaynak Karlılığı') || {}).y2026 : null;
+  scatter(el, pts, { x: (d) => d.pazar_payi, y: (d) => d.ozkaynak_karliligi, size: (d) => d.ozkaynak, hi: (d) => d.kod === sel,
+    label: (d) => d.sirket.replace(/ (Anonim Türk Sigorta Şirketi|Sigorta AŞ|AŞ)$/, ''), xlab: 'Pazar payı',
+    refs: TSB.isNum(roe) ? [{ v: roe, dash: '2 3' }] : [],
+    lines: (d) => [`Pazar payı: ${TSB.pct(d.pazar_payi)}`, `Özkaynak kârlılığı: ${TSB.pct(d.ozkaynak_karliligi)}`, `Net kâr: ${TSB.mlr(d.net_kar)} mlr TL`, `Özkaynak: ${TSB.mlr(d.ozkaynak)} mlr TL`] });
+});
+
+dash.draw('oto_chart', (el) => {
+  const g = dash.data('oto_g');
+  if (g.status !== 'ok') { el.replaceChildren(); return; }
+  const ob = TSB.ob(), sel = TSB.sel();
+  const rows = g.data.filter((d) => d.brans === ob);
+  const sek = rows.find((d) => d.kod === 9003);
+  const pts = rows.filter((d) => d.kod !== 9003 && d.pazar_payi >= 0.005 && TSB.isNum(d.net_hp) && d.net_hp > 0 && d.net_hp < 3);
+  const refs = [{ v: 1, dash: '4 3' }];
+  if (sek && TSB.isNum(sek.net_hp)) refs.push({ v: sek.net_hp, dash: '1 3' });
+  scatter(el, pts, { x: (d) => d.pazar_payi, y: (d) => d.net_hp, size: (d) => d.prim, hi: (d) => d.kod === sel,
+    label: (d) => d.sirket.replace(/ (Anonim Türk Sigorta Şirketi|Sigorta AŞ|AŞ)$/, ''), xlab: 'Pazar payı', refs,
+    lines: (d) => [`Prim (9 ay): ${TSB.mlr(d.prim)} mlr TL, pay ${TSB.pct(d.pazar_payi)}`, `Net H/P: ${TSB.pct(d.net_hp)}, brüt ${TSB.pct(d.brut_hp)}`, `Teknik kâr: ${TSB.mlr(d.teknik_kar)} mlr TL`, `603 hariç teknik kâr: ${TSB.mlr(d.teknik_kar_603h)} mlr TL`] });
+});
+
+dash.draw('hp_chart', (el) => {
+  const g = dash.data('brans_g');
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  const rows = g.data.filter((r) => r.grup !== 'Toplam' && r.prim_2026 >= 5).sort((a, b) => b.hp_2026 - a.hp_2026);
+  const W = Math.max(280, el.clientWidth), rowH = 24, top = 4, bottom = 24, H = top + bottom + rows.length * rowH;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('font-family', 'var(--font-anthropic-sans)');
+  const left = Math.min(W * 0.45, TSB.measure(svg, rows.map((r) => r.brans)) + 10);
+  const right = TSB.measure(svg, rows.map((r) => TSB.pct(r.hp_2026))) + 14;
+  const x = d3.scaleLinear([0, d3.max(rows, (r) => Math.max(r.hp_2026, r.hp_2025, 1))], [left, W - right]).nice();
+  const y = d3.scaleBand(rows.map((r) => r.brans), [top, H - bottom]).padding(0.3);
+  const ax = svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - left - right) / 70))).tickFormat(TSB.pct).tickSize(-(H - top - bottom)));
+  TSB.axisStyle(ax); ax.select('.domain').remove();
+  svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+  const tip = TSB.tip(el);
+  const gg = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r.brans) + y.bandwidth() / 2})`);
+  gg.append('text').attr('x', left - 8).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg-muted)').text((r) => r.brans);
+  gg.append('line').attr('x1', (r) => x(r.hp_2025)).attr('x2', (r) => x(r.hp_2026)).style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 2).style('stroke-linecap', 'round');
+  gg.append('circle').attr('cx', (r) => x(r.hp_2025)).attr('r', 4.5).style('fill', 'var(--color-panel)').style('stroke', dash.colors[0]).style('stroke-width', 1.5);
+  gg.append('circle').attr('cx', (r) => x(r.hp_2026)).attr('r', 5).style('fill', (r) => r.hp_2026 > 1 ? 'var(--cds-chart-status-critical)' : dash.colors[0]);
+  gg.append('text').attr('x', (r) => x(Math.max(r.hp_2026, r.hp_2025)) + 8).attr('dy', '0.35em').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums').text((r) => TSB.pct(r.hp_2026));
+  gg.append('rect').attr('x', 0).attr('width', W).attr('y', -y.bandwidth() / 2).attr('height', y.bandwidth()).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => tip.show(ev, r.brans, [`2026/9: ${TSB.pct(r.hp_2026)}`, `2025/9: ${TSB.pct(r.hp_2025)}`, `Fark: ${TSB.pp(r.hp_2026 - r.hp_2025)}`])).on('mouseleave', tip.hide);
+});
+</script>
+
+<script src="mali.js"></script>
+
+</div>
+<p class="foot" hidden>Kaynak: Türkiye Sigorta Birliği (TSB) yayımlanan istatistikleri. Prim üretimi Ocak-Kasım 2026, mali tablolar 01.01-30.09.2026. Tutarlar milyar TL, nominal.</p>
+
+<div id="lock" style="max-width:360px;margin:12vh auto;font-family:var(--font-anthropic-sans);">
+  <h1 style="font-family:var(--font-anthropic-serif);font-weight:400;font-size:24px;margin:0 0 8px">TSB 2026 sigorta sektörü</h1>
+  <p style="color:var(--color-fg-muted);font-size:14px;margin:0 0 16px">Bu sayfa parola ile korunuyor.</p>
+  <form id="lockform" style="display:flex;gap:8px">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Parola" aria-label="Parola" style="flex:1;font:inherit;padding:8px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg)">
+    <button style="font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#3B6FE0;color:#fff;cursor:pointer">Aç</button>
+  </form>
+  <p id="lockerr" hidden style="color:var(--color-bad);font-size:13px;margin:8px 0 0">Parola yanlış.</p>
+</div>
+<script>
+(() => {
+  const E = window.DASH_ENC, root = document.getElementById('dash-root'), lock = document.getElementById('lock');
+  const ub = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function open(pw, quiet) {
+    try {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub(E.salt), iterations: E.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub(E.iv) }, key, ub(E.ct));
+      const data = JSON.parse(new TextDecoder().decode(pt));
+      try { sessionStorage.setItem('tsb_pw', pw); } catch (e) {}
+      lock.hidden = true; root.hidden = false;
+      document.querySelectorAll('.foot').forEach((f) => { f.hidden = false; });
+      window.__dashUnlock(data);
+    } catch (e) { if (!quiet) document.getElementById('lockerr').hidden = false; }
+  }
+  document.getElementById('lockform').addEventListener('submit', (ev) => { ev.preventDefault(); open(document.getElementById('pw').value); });
+  let saved = null; try { saved = sessionStorage.getItem('tsb_pw'); } catch (e) {}
+  if (saved) open(saved, true);
+})();
+</script>
+</body>
+</html>
